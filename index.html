@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goa misinformation watch</title>
+<meta name="description" content="Briefing dashboard on recent misinformation in Goa, India: fact-checked false claims, official clarifications, police actions and the laws that apply, each linked to its source. Filter by type, theme, period, month and keyword.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Plain light colours first, for browsers without light-dark() (older iPhones). */
+:root{color-scheme:light;--bg:#ffffff;--ink:#111412;--muted:#4a514d;--line:#d5dbd8;--em:#00a86b;--em-ink:#04140d;--pink:#ffd6e0;--hi:#ffd6e0}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#04140d);
+  --ink:light-dark(#111412,#ecf3ef);
+  --muted:light-dark(#4a514d,#a9b9b1);
+  --line:light-dark(#d5dbd8,#1e3b2e);
+  --em:light-dark(#00a86b,#0a4a33);
+  --em-ink:light-dark(#04140d,#ecf3ef);
+  --pink:light-dark(#ffd6e0,#3a1e28);
+  --hi:light-dark(#ffd6e0,#ff9fb8)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.em :focus-visible{outline-color:var(--em-ink)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,4.4vw,52px);line-height:1.05;margin:.25em 0 .4em;max-width:24ch}
+h2{font-weight:800;font-size:clamp(22px,2.4vw,28px);line-height:1.15;margin:0 0 .3em}
+h3{font-size:18px;line-height:1.3;margin:.3em 0;font-weight:600}
+.kicker{margin:0;color:var(--muted);font-size:15px}
+.lead{font-size:clamp(17px,1.6vw,19px);max-width:68ch;margin:0 0 1.6em}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:20px 28px;margin:0;padding:0;list-style:none}
+.kpi{border-top:3px solid var(--ink);padding-top:10px}
+.kpi b{display:block;font-size:clamp(36px,4vw,48px);line-height:1;font-weight:800}
+.kpi span{display:block;font-size:15px;margin-top:6px;font-weight:600}
+.kpi small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.note{margin:22px 0 0;font-size:14px;color:var(--muted)}
+.em{background:var(--em);color:var(--em-ink)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(28px,4vw,56px)}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.sub{margin:0 0 14px;font-size:15px}
+.cols{display:flex;align-items:stretch;gap:3px;height:230px;border-bottom:2px solid var(--em-ink)}
+.col{flex:1 1 0;height:100%;display:flex;align-items:flex-end;background:none;border:0;padding:0;margin:0;cursor:pointer;position:relative;color:inherit;min-height:0;border-radius:0}
+.col i{display:block;width:100%;background:var(--em-ink);border-radius:4px 4px 0 0;min-height:2px;transition:height .25s}
+.col:hover i{opacity:.75}
+.col[aria-pressed=true] i{background:var(--hi);outline:2px solid var(--em-ink)}
+.tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--bg);color:var(--ink);padding:4px 8px;border-radius:6px;font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;z-index:2}
+.col:hover .tip,.col:focus-visible .tip{opacity:1}
+/* Edge columns anchor their tooltip inwards so it stays on screen. */
+.col:nth-child(-n+3) .tip{left:0;transform:none}
+.col:nth-last-child(-n+3) .tip{left:auto;right:0;transform:none}
+.item,.plist li{overflow-wrap:anywhere}
+.axis{display:flex;gap:3px;margin-top:6px}
+.axis span{flex:1 1 0;font-size:13px;white-space:nowrap;overflow:visible}
+.rows{display:grid;gap:2px}
+.row{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 2.2em;align-items:center;gap:10px;min-height:44px;background:none;border:0;padding:2px 6px;color:inherit;font:inherit;font-size:15px;text-align:start;border-radius:6px}
+button.row{cursor:pointer}
+button.row:hover{background:color-mix(in srgb,var(--em-ink) 10%,transparent)}
+.row[aria-pressed=true]{background:color-mix(in srgb,var(--em-ink) 16%,transparent)}
+.tr{height:14px;background:color-mix(in srgb,var(--em-ink) 14%,transparent);border-radius:0 4px 4px 0}
+.f{display:block;height:100%;background:var(--em-ink);border-radius:0 4px 4px 0;transition:width .25s}
+.row[aria-pressed=true] .f{background:var(--hi);outline:2px solid var(--em-ink)}
+.v{font-weight:800;text-align:end}
+.mt{margin-top:26px}
+.feedhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}
+.feedhead p{margin:0;color:var(--muted)}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:14px 0 8px}
+.filters label{display:grid;gap:4px;font-size:14px;font-weight:600}
+input,select,button,.btn{font:inherit;font-size:16px;min-height:44px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);padding:6px 10px}
+input[type=search]{width:min(100%,250px)}
+button{cursor:pointer;font-weight:600}
+.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:600;background:var(--ink);color:var(--bg)}
+.active{min-height:24px;margin:4px 0 6px;font-size:15px}
+.active button{min-height:32px;padding:2px 10px;font-size:14px;margin-inline-start:6px}
+.list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:0 36px}
+.item{padding:16px 0 18px;border-top:1px solid var(--line)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px;color:var(--muted)}
+.tag{border:1px solid currentColor;border-radius:999px;padding:0 9px}
+.verdict{background:var(--ink);color:var(--bg);border-radius:4px;padding:0 8px;font-weight:600}
+.item p{margin:0}
+.src{font-size:14px;color:var(--muted);margin-top:8px!important}
+.empty{padding:24px 0;color:var(--muted)}
+.pink{background:var(--pink)}
+.plist,.watch{list-style:none;margin:0;padding:0}
+.plist li,.watch li{padding:12px 0;border-top:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.plist time{font-size:14px;font-weight:600}
+.plist p{margin:2px 0 0;font-size:15px}
+.watch b{display:block}
+.watch span{font-size:15px}
+.foot{font-size:15px;color:var(--muted)}
+.foot p{max-width:80ch;margin:0 0 10px}
+.err{background:var(--pink);color:var(--ink);padding:14px 16px;border-radius:8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <p class="kicker">Briefing dashboard for Government of Goa officials · dataset updated <span id="updated">15 December 2026</span></p>
+    <h1 id="finding">Forged notices, scam messages and recycled videos: Goa's misinformation in 2026</h1>
+    <p class="lead">Most cases here impersonate someone people trust: forged notices in the government's name, scam calls and apps that pose as police or election staff, and old footage from elsewhere passed off as Goa. Each development below links to the report it comes from.</p>
+    <ul class="kpis" id="kpis" aria-label="Headline counts"><li class="kpi"><b>…</b><span>Loading the dataset</span></li></ul>
+    <p class="note">Independent prototype built from public reports. It is not an official Government of Goa publication. Every item links to its source.</p>
+  </div>
+</header>
+
+<section class="band em" aria-labelledby="h-when">
+  <div class="wrap grid2">
+    <div>
+      <h2 id="h-when">When it happened</h2>
+      <p class="sub">Developments per month. Select a month to filter the list.</p>
+      <div class="cols" id="months" role="group" aria-label="Developments per month"></div>
+      <div class="axis" id="axis" aria-hidden="true"></div>
+    </div>
+    <div>
+      <h2>What it was about</h2>
+      <p class="sub">Select a theme to filter the list.</p>
+      <div class="rows" id="themes" role="group" aria-label="Developments by theme"></div>
+      <h2 class="mt">Where it spread</h2>
+      <div class="rows" id="platforms"></div>
+    </div>
+  </div>
+</section>
+
+<main class="band" id="feed">
+  <div class="wrap">
+    <div class="feedhead"><h2>Latest developments</h2><p id="count" aria-live="polite"></p></div>
+    <form class="filters" id="filters" role="search">
+      <label for="q">Search <input id="q" type="search" placeholder="Word, place or outlet" autocomplete="off"></label>
+      <label for="fKind">Type <select id="fKind"><option value="">All types</option></select></label>
+      <label for="fTheme">Theme <select id="fTheme"><option value="">All themes</option></select></label>
+      <label for="fPeriod">Period <select id="fPeriod"><option value="">All dates</option><option value="6m">Last six months</option></select></label>
+      <button type="button" id="reset">Reset</button>
+      <a class="btn" href="data/goa_misinformation.csv" download>Download dataset (CSV)</a>
+    </form>
+    <p class="active" id="active"></p>
+    <ol class="list" id="list"></ol>
+  </div>
+</main>
+
+<section class="band pink" aria-labelledby="h-rules">
+  <div class="wrap grid2">
+    <div>
+      <h2 id="h-rules">Laws, rules and data to cite</h2>
+      <ul class="plist" id="rules"></ul>
+    </div>
+    <div>
+      <h2>What to watch next</h2>
+      <ul class="watch" id="watch">
+        <li><b>The 2027 Assembly election</b><span>The election is due in early 2027. Expect more AI-made clips of candidates and fake "official" circulars. A single official channel that confirms or denies notices within hours gives people something to check.</span></li>
+        <li><b>The Christmas and New Year peak</b><span>The busiest tourist weeks bring fake booking and taxi offers and "accident" videos. Several viral accident clips shown as Goa were filmed elsewhere, so an early official word that a clip is not from Goa stops it spreading.</span></li>
+        <li><b>Notices in the government's name</b><span>Fake recruitment notices and a forged appointment order surfaced in 2026. A public list of genuine notices, with numbers and dates, lets anyone check one before sharing it.</span></li>
+        <li><b>Scams that pose as officials</b><span>"Digital arrest" calls, fake e-challan apps and callers claiming to be election staff. Advisories that show the exact fake message help people recognise it.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="band foot">
+  <div class="wrap">
+    <p><b>How this was made.</b> Compiled on 15 December 2026 from public reports by fact-checkers, Goa and national news outlets, and official sites. Researchers searched separate angles: fact-checks; government, police and court responses; rumours by sector; and laws, rules and data. A separate checker then re-opened every source, corrected dates and details, and dropped anything it could not confirm. Searches were in English, so reports in Konkani and Marathi are under-represented. A few 2024 items are kept as context and are dated as such.</p>
+    <p>Counts show what this compilation found. They are not a measure of the total volume of misinformation in Goa.</p>
+    <p>The page reads its data from <a href="data/goa_misinformation.csv">data/goa_misinformation.csv</a>. Add or correct rows there and the dashboard updates itself.</p>
+    <p>Made by <a href="https://github.com/Chuggu12">Ankit Anand</a></p>
+  </div>
+</footer>
+
+<script>
+{
+  const CSV_URL = 'data/goa_misinformation.csv';
+  const KIND = {'fact-check':'Fact-check','enforcement':'Police and courts','official-response':'Official response','incident':'Incident','policy-legal':'Policy and law','data':'Data'};
+  const THEME = {'fake-govt-notice':'Fake government notices','deepfake-ai':'AI and deepfakes','scams-fraud':'Scams and fraud','politics-elections':'Politics and elections','communal-social':'Communal and social','tourism':'Tourism','health':'Health','disaster-weather':'Disaster and weather','environment':'Environment','crime-safety':'Crime and safety','governance-law':'Governance and law','other':'Other'};
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const MONTH_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const RULE_KINDS = ['policy-legal','data'];
+  const PLAT = [['whatsapp','WhatsApp'],['facebook','Facebook'],['instagram','Instagram'],['youtube','YouTube'],['telegram','Telegram'],['twitter','X'],['news','News media'],['multiple','Several platforms']];
+  const st = {q:'', kind:'', theme:'', period:'', month:''};
+  let feed = [], rules = [], months = [], since = '', ready = false;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const url = u => /^https?:\/\//i.test(String(u || '')) ? esc(u) : '';
+  const pad = n => String(n).padStart(2, '0');
+  const fmt = d => { const p = String(d).split('-'); return (p[2] ? (+p[2]) + ' ' : '') + MON[(+p[1] || 1) - 1] + ' ' + p[0]; };
+  const fmtLong = d => { const p = String(d).split('-'); return (p[2] ? (+p[2]) + ' ' : '') + MONTH_FULL[(+p[1] || 1) - 1] + ' ' + p[0]; };
+  const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+
+  // Minimal CSV reader: quoted fields, doubled quotes, commas and line breaks inside quotes.
+  function parseCSV(t) {
+    t = t.replace(/^﻿/, '');
+    const rows = []; let row = [], f = '', q = false;
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i];
+      if (q) {
+        if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c;
+      } else if (c === '"') q = true;
+      else if (c === ',') { row.push(f); f = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && t[i + 1] === '\n') i++;
+        row.push(f); f = ''; rows.push(row); row = [];
+      } else f += c;
+    }
+    if (f !== '' || row.length) { row.push(f); rows.push(row); }
+    const head = (rows.shift() || []).map(h => h.trim());
+    return rows.filter(r => r.some(v => v.trim() !== '')).map(r => Object.fromEntries(head.map((h, i) => [h, (r[i] || '').trim()])));
+  }
+
+  // Accept YYYY-MM-DD, YYYY-MM, or DD-MM-YYYY / DD/MM/YYYY (what Excel often saves in India).
+  function normDate(d) {
+    d = String(d || '').trim();
+    let m = d.match(/^(\d{4})-(\d{2})(?:-(\d{2}))?$/), y, mo, da;
+    if (m) [, y, mo, da] = m;
+    else if ((m = d.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/))) [, da, mo, y] = m;
+    else return '';
+    // Out-of-range parts (for example a US-style 12/15/2026) are rejected, not misread.
+    if (+mo < 1 || +mo > 12 || (da !== undefined && (+da < 1 || +da > 31))) return '';
+    return y + '-' + pad(mo) + (da !== undefined ? '-' + pad(da) : '');
+  }
+
+  const inPeriod = d => !st.period || (st.period === '6m' ? d >= since : d.startsWith(st.period));
+  const match = (x, skip) => {
+    const q = st.q.trim().toLowerCase();
+    return (skip === 'kind' || !st.kind || x.kind === st.kind)
+      && (skip === 'theme' || !st.theme || x.theme === st.theme)
+      && (skip === 'month' || !st.month || x.date.startsWith(st.month))
+      && inPeriod(x.date)
+      && (!q || [x.title, x.summary, x.source_name, x.platform, x.goa_link, x.verdict].join(' ').toLowerCase().includes(q));
+  };
+  const countBy = (arr, key) => arr.reduce((o, x) => { const k = key(x); if (k) o[k] = (o[k] || 0) + 1; return o; }, {});
+  const platforms = p => {
+    const s = String(p || '').toLowerCase();
+    const out = PLAT.filter(([k]) => s.includes(k)).map(([, v]) => v);
+    if (/(^|[^a-z])x([^a-z]|$)/.test(s) && !out.includes('X')) out.push('X');
+    return out;
+  };
+  const isAI = x => x.theme === 'deepfake-ai' || /ai-generated|deepfake/i.test(x.verdict + ' ' + x.title);
+
+  function kpis(list) {
+    const recent = list.filter(x => x.date >= since);
+    const n = (arr, f) => arr.filter(f).length;
+    const tiles = [
+      ['Developments tracked', list.length, recent.length],
+      ['False or misleading claims debunked', n(list, x => x.kind === 'fact-check'), n(recent, x => x.kind === 'fact-check')],
+      ['Official clarifications and advisories', n(list, x => x.kind === 'official-response'), n(recent, x => x.kind === 'official-response')],
+      ['Police and court actions', n(list, x => x.kind === 'enforcement'), n(recent, x => x.kind === 'enforcement')],
+      ['Involving AI or deepfakes', n(list, isAI), n(recent, isAI)]
+    ];
+    $('kpis').innerHTML = tiles.map(t => '<li class="kpi"><b>' + t[1] + '</b><span>' + esc(t[0]) + '</span><small>' + t[2] + ' since ' + fmtLong(since) + '</small></li>').join('');
+  }
+
+  function monthChart() {
+    const c = countBy(feed.filter(x => match(x, 'month')), x => x.date.slice(0, 7));
+    const max = Math.max(1, ...Object.values(c));
+    $('months').innerHTML = months.map(k => {
+      const v = c[k] || 0;
+      return '<button type="button" class="col" data-m="' + k + '" aria-pressed="' + (st.month === k) + '" aria-label="' + fmtLong(k) + ': ' + plural(v, 'development') + '"><i style="height:' + (v / max * 100).toFixed(1) + '%"></i><span class="tip" aria-hidden="true">' + fmt(k) + ' · ' + v + '</span></button>';
+    }).join('');
+    const step = [3, 6, 12, 24, 60].find(s => months.length / s <= 5) || 120;
+    // Only label a month that has a full step of columns after it, so no label runs past the right edge.
+    $('axis').innerHTML = months.map((k, i) => '<span>' + (i % step === 0 && months.length - i >= step ? fmt(k) : '') + '</span>').join('');
+  }
+
+  function barRows(counts, labels, attr, sel) {
+    const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    if (!entries.length) return '<p class="sub">Nothing matches these filters.</p>';
+    const max = Math.max(1, ...entries.map(e => e[1]));
+    return entries.map(([k, v]) => {
+      const lab = esc(labels ? (labels[k] || k) : k);
+      const inner = '<span>' + lab + '</span><span class="tr"><span class="f" style="width:' + (v / max * 100).toFixed(1) + '%"></span></span><span class="v">' + v + '</span>';
+      return attr
+        ? '<button type="button" class="row" data-' + attr + '="' + esc(k) + '" aria-pressed="' + (sel === k) + '" aria-label="' + lab + ': ' + v + '">' + inner + '</button>'
+        : '<div class="row">' + inner + '</div>';
+    }).join('');
+  }
+
+  function platformChart(list) {
+    const c = {};
+    list.forEach(x => platforms(x.platform).forEach(p => { c[p] = (c[p] || 0) + 1; }));
+    $('platforms').innerHTML = barRows(Object.fromEntries(Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 6)), null, '', '');
+  }
+
+  function item(x) {
+    const v = x.verdict && !/^n\/?a$/i.test(x.verdict) ? '<span class="verdict">' + esc(x.verdict) + '</span>' : '';
+    const u = url(x.source_url), u2 = url(x.second_source_url);
+    const head = u ? '<a href=\"' + u + '\" target="_blank" rel="noopener">' + esc(x.title) + '</a>' : esc(x.title);
+    const plat = x.platform && !/^(n\/?a|unknown)$/i.test(x.platform) ? ' · Spread on ' + esc(x.platform) : '';
+    return '<li class="item"><div class="meta"><time datetime="' + esc(x.date) + '">' + fmt(x.date) + '</time><span class="tag">' + esc(KIND[x.kind] || x.kind) + '</span><span>' + esc(THEME[x.theme] || x.theme) + '</span>' + v + '</div>'
+      + '<h3>' + head + '</h3><p>' + esc(x.summary) + '</p>'
+      + '<p class="src">Source: ' + esc(x.source_name) + plat + (u2 ? ' · <a href=\"' + u2 + '\" target="_blank" rel="noopener">second source</a>' : '') + '</p></li>';
+  }
+
+  function render() {
+    if (!ready) return; // keeps the loading or error message until the data is in
+    const list = feed.filter(x => match(x));
+    kpis(list);
+    monthChart();
+    $('themes').innerHTML = barRows(countBy(feed.filter(x => match(x, 'theme')), x => x.theme), THEME, 't', st.theme);
+    platformChart(list);
+    $('list').innerHTML = list.length ? list.map(item).join('') : '<li class="empty">Nothing matches these filters. Try Reset.</li>';
+    $('count').textContent = list.length + ' of ' + plural(feed.length, 'development');
+    $('active').innerHTML = st.month ? 'Month: ' + esc(fmtLong(st.month)) + '<button type="button" data-clear="month">Clear month</button>' : '';
+  }
+
+  function start(rows) {
+    const data = rows.map(r => Object.assign({}, r, {date: normDate(r.date)})).filter(r => r.date && r.title)
+      .sort((a, b) => b.date.localeCompare(a.date));
+    feed = data.filter(x => !RULE_KINDS.includes(x.kind));
+    rules = data.filter(x => RULE_KINDS.includes(x.kind));
+
+    // Month axis runs from the first development (or Jan 2025) to this month.
+    const now = new Date();
+    const cur = now.getFullYear() + '-' + pad(now.getMonth() + 1);
+    const first = feed.length ? feed[feed.length - 1].date.slice(0, 7) : cur;
+    let [y, m] = (first < '2025-01' ? first : '2025-01').split('-').map(Number);
+    const last = feed.length && feed[0].date.slice(0, 7) > cur ? feed[0].date.slice(0, 7) : cur;
+    months = [];
+    while ((y + '-' + pad(m)) <= last) { months.push(y + '-' + pad(m)); m++; if (m > 12) { m = 1; y++; } }
+    // Six months back, clamped to the target month's last day (31 Aug -> 28 Feb, not 3 Mar).
+    const s = new Date(now.getFullYear(), now.getMonth() - 6, 1);
+    s.setDate(Math.min(now.getDate(), new Date(s.getFullYear(), s.getMonth() + 1, 0).getDate()));
+    since = s.getFullYear() + '-' + pad(s.getMonth() + 1) + '-' + pad(s.getDate());
+
+    const upd = data.map(x => normDate(x.verified_on)).filter(Boolean).sort().pop();
+    if (upd) $('updated').textContent = fmtLong(upd);
+
+    const years = [...new Set(feed.map(x => x.date.slice(0, 4)))].sort().reverse();
+    $('fPeriod').insertAdjacentHTML('beforeend', years.map(y => '<option value="' + esc(y) + '">' + esc(y) + '</option>').join(''));
+    // Month bars are small on phones, so every month with data is also in the Period menu.
+    $('fPeriod').insertAdjacentHTML('beforeend', '<optgroup label="Month">' + months.filter(k => feed.some(x => x.date.startsWith(k))).reverse().map(k => '<option value="' + k + '">' + fmtLong(k) + '</option>').join('') + '</optgroup>');
+    $('fKind').insertAdjacentHTML('beforeend', Object.keys(KIND).filter(k => feed.some(x => x.kind === k)).map(k => '<option value="' + k + '">' + esc(KIND[k]) + '</option>').join(''));
+    $('fTheme').insertAdjacentHTML('beforeend', Object.keys(THEME).filter(k => feed.some(x => x.theme === k)).map(k => '<option value="' + k + '">' + esc(THEME[k]) + '</option>').join(''));
+
+    $('rules').innerHTML = rules.length ? rules.map(x => {
+      const u = url(x.source_url);
+      return '<li><time datetime="' + esc(x.date) + '">' + fmt(x.date) + '</time> · ' + esc(KIND[x.kind]) + '<h3>' + (u ? '<a href=\"' + u + '\" target="_blank" rel="noopener">' + esc(x.title) + '</a>' : esc(x.title)) + '</h3><p>' + esc(x.summary) + '</p><p class="src">Source: ' + esc(x.source_name) + '</p></li>';
+    }).join('') : '<li>No rules or data rows in the dataset yet.</li>';
+    ready = true;
+    render();
+  }
+
+  $('q').addEventListener('input', e => { st.q = e.target.value; render(); });
+  $('fKind').addEventListener('change', e => { st.kind = e.target.value; render(); });
+  $('fTheme').addEventListener('change', e => { st.theme = e.target.value; render(); });
+  $('fPeriod').addEventListener('change', e => { st.period = e.target.value; render(); });
+  $('filters').addEventListener('submit', e => e.preventDefault());
+  $('reset').addEventListener('click', () => {
+    Object.assign(st, {q:'', kind:'', theme:'', period:'', month:''});
+    ['q', 'fKind', 'fTheme', 'fPeriod'].forEach(id => { $(id).value = ''; });
+    render();
+  });
+  // Re-rendering replaces these buttons, so put focus back on the one that was pressed.
+  const refocus = (box, attr, val) => { const b = [...$(box).querySelectorAll('[' + attr + ']')].find(el => el.getAttribute(attr) === val); if (b) b.focus(); };
+  $('months').addEventListener('click', e => {
+    const b = e.target.closest('[data-m]'); if (!b) return;
+    const m = b.dataset.m;
+    st.month = st.month === m ? '' : m; render(); refocus('months', 'data-m', m);
+  });
+  $('themes').addEventListener('click', e => {
+    const b = e.target.closest('[data-t]'); if (!b) return;
+    const t = b.dataset.t;
+    st.theme = st.theme === t ? '' : t; $('fTheme').value = st.theme; render(); refocus('themes', 'data-t', t);
+  });
+  $('active').addEventListener('click', e => {
+    if (!e.target.closest('[data-clear]')) return;
+    const m = st.month; st.month = ''; render(); refocus('months', 'data-m', m);
+  });
+
+  fetch(CSV_URL, {cache: 'no-cache'})
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(t => start(parseCSV(t)))
+    .catch(err => {
+      $('kpis').innerHTML = '';
+      $('list').innerHTML = '<li class="err">The dataset could not be loaded (' + esc(err.message) + '). If you opened this file straight from disk, serve the folder instead, for example with <code>python -m http.server</code>.</li>';
+    });
+}
+</script>
+</body>
+</html>
