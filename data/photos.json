@@ -1,0 +1,139 @@
+{
+  "hero": {
+    "file": "assets/img/hero-1600.webp",
+    "small": "assets/img/hero-800.webp",
+    "width": 1600,
+    "height": 900,
+    "small_width": 800,
+    "small_height": 450,
+    "alt": "Terekhol River estuary with sandbars and the tree-lined Querim beach, seen past green foliage",
+    "caption": "Terekhol River estuary and Querim beach, North Goa",
+    "title": "File:The Terekhol River and Querim Beach, panoramic view, Goa, India.jpg",
+    "author": "Vyacheslav Argenberg",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:The_Terekhol_River_and_Querim_Beach,_panoramic_view,_Goa,_India.jpg"
+  },
+  "places": {
+    "calangute": {
+      "file": "assets/img/places/calangute.webp",
+      "width": 640,
+      "height": 427,
+      "alt": "Wooden fishing boat and beach umbrellas on the wide sandy beach at Calangute, with surf along the shore",
+      "caption": "Calangute beach, North Goa",
+      "title": "File:Boats on the Calangute beach, Goa.jpg",
+      "author": "Lian Chang",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Boats_on_the_Calangute_beach,_Goa.jpg"
+    },
+    "anjuna": {
+      "file": "assets/img/places/anjuna.webp",
+      "width": 640,
+      "height": 427,
+      "alt": "Rocky shore and tide pools at Anjuna beach with a green headland under a blue sky",
+      "caption": "Anjuna beach, North Goa",
+      "title": "File:Anjuna Beach 25012016.jpg",
+      "author": "Nikhilb239",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Anjuna_Beach_25012016.jpg"
+    },
+    "mopa": {
+      "file": "assets/img/places/mopa.webp",
+      "width": 640,
+      "height": 427,
+      "alt": "Landscaped forecourt and long canopy roof of the passenger terminal at Mopa airport",
+      "caption": "Manohar International Airport terminal, Mopa",
+      "title": "File:Mopa Airport Goa Exteriors.jpg",
+      "author": "Arunpnair 787",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Mopa_Airport_Goa_Exteriors.jpg"
+    },
+    "bicholim": {
+      "file": "assets/img/places/bicholim.webp",
+      "width": 640,
+      "height": 427,
+      "alt": "Ancient rock-cut caves carved into a laterite hillside at Arvalem, surrounded by trees",
+      "caption": "Arvalem rock-cut caves, Bicholim taluka",
+      "title": "File:Arvalem, Rock Cut Caves.jpg",
+      "author": "Hemant192",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Arvalem,_Rock_Cut_Caves.jpg"
+    },
+    "panaji": {
+      "file": "assets/img/places/panaji.webp",
+      "width": 640,
+      "height": 427,
+      "alt": "Quiet street lined with colourful Portuguese-era houses in Fontainhas, Panaji",
+      "caption": "Fontainhas heritage quarter, Panaji",
+      "title": "File:Streets of Fontainhas, Panaji (03).jpg",
+      "author": "iMahesh",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Streets_of_Fontainhas,_Panaji_(03).jpg"
+    },
+    "old-goa": {
+      "file": "assets/img/places/old-goa.webp",
+      "width": 640,
+      "height": 427,
+      "alt": "White facade and bell tower of the Se Cathedral in Old Goa, with a statue on a tall pedestal in front",
+      "caption": "Se Cathedral, Old Goa",
+      "title": "File:Old Goa, Se Cathedral 2.jpg",
+      "author": "Vyacheslav Argenberg",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Old_Goa,_Se_Cathedral_2.jpg"
+    },
+    "vasco-da-gama": {
+      "file": "assets/img/places/vasco-da-gama.webp",
+      "width": 640,
+      "height": 480,
+      "alt": "White Gothic-style facade of St Andrew's Church in Vasco da Gama against a blue sky",
+      "caption": "St Andrew's Church, Vasco da Gama",
+      "title": "File:Vasco Church.jpg",
+      "author": "Joegoauk Goa",
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Vasco_Church.jpg"
+    },
+    "benaulim": {
+      "file": "assets/img/places/benaulim.webp",
+      "width": 640,
+      "height": 480,
+      "alt": "Outrigger fishing boat resting on the sand at Benaulim beach, with the sea under a cloudy sky",
+      "caption": "Benaulim beach, South Goa",
+      "title": "File:Benaulim,Goa (6158593029).jpg",
+      "author": "Richard Randall",
+      "license": "CC BY-SA 2.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Benaulim,Goa_(6158593029).jpg"
+    },
+    "margao": {
+      "file": "assets/img/places/margao.webp",
+      "width": 640,
+      "height": 427,
+      "alt": "White facade and twin bell towers of the Holy Spirit Church in Margao, with front steps and garden",
+      "caption": "Holy Spirit Church, Margao",
+      "title": "File:Holy Spirit Church, Margao.jpg",
+      "author": "iMahesh",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Holy_Spirit_Church,_Margao.jpg"
+    },
+    "mapusa": {
+      "file": "assets/img/places/mapusa.webp",
+      "width": 640,
+      "height": 427,
+      "alt": "White facade of St Jerome's Church in Mapusa behind a wide open ground with palm trees",
+      "caption": "St Jerome's Church, Mapusa",
+      "title": "File:Mapusa, chiesa di san girolamo, esterno 00.jpg",
+      "author": "Sailko",
+      "license": "CC BY 3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Mapusa,_chiesa_di_san_girolamo,_esterno_00.jpg"
+    }
+  }
+}
