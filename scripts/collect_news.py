@@ -65,11 +65,6 @@ DEFAULT_TIMEOUT = 30
 DEFAULT_INTERVAL = 30
 DEFAULT_LIMITS = {"max_age_days": 21, "max_rows": 2000, "max_bytes": 5_000_000}
 
-# One well-formed UTF-8 character of two to four bytes. Windows-1252 text seldom has this byte
-# pattern, so a file that holds it is a UTF-8 file.
-UTF8_MULTIBYTE = re.compile(
-    rb"[\xc2-\xdf][\x80-\xbf]|[\xe0-\xef][\x80-\xbf]{2}|[\xf0-\xf4][\x80-\xbf]{3}"
-)
 TAG_RE = re.compile(r"<!--.*?-->|</?[A-Za-z][^<>]*>", re.S)
 RDF_ABOUT = "{http://www.w3.org/1999/02/22-rdf-syntax-ns#}about"
 
@@ -592,36 +587,80 @@ def read_offline(src: dict, folder: Path, max_bytes: int) -> bytes:
 
 
 def read_sheet(path: Path):
-    """Return (extra column names, rows, file bytes or None, saved in the Windows code page).
+    """Return (extra column names, rows, file bytes or None, how it was saved).
 
-    Each row is a dict of the standard columns plus "_extra": the values of
+    The last item is "" for UTF-8, else "UTF-16" or "Windows code page": the run then saves the
+    sheet as UTF-8 again. Each row is a dict of the standard columns plus "_extra": the values of
     the user's own columns, in their original order.
     """
     if not path.exists():
-        return [], [], None, False
+        return [], [], None, ""
     try:
         raw = path.read_bytes()
     except OSError as e:
         raise DataFileError(f"cannot read {path}: {e.strerror or e}") from e
-    legacy = False
-    try:
-        text = raw.decode("utf-8-sig")
-    except UnicodeDecodeError as e:
-        # Excel's plain "CSV (Comma delimited)" saves in the Windows code page. Read that too, so
-        # one such save doesn't stop the job; the run then saves the sheet as UTF-8 again. But a
-        # file that also holds a UTF-8 BOM or UTF-8 characters is a UTF-8 sheet with a damaged
-        # byte: read as Windows-1252 every accent would turn to mojibake, so stop instead.
-        if raw.startswith(b"\xef\xbb\xbf") or UTF8_MULTIBYTE.search(raw):
-            raise DataFileError(f'{path} has bytes that are not UTF-8; save it as "CSV UTF-8"') from e
+    legacy = ""
+    if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        # Windows PowerShell 5.1's Out-File and > write UTF-16 with this marker.
         try:
-            text = raw.decode("cp1252")
-        except UnicodeDecodeError:
-            raise DataFileError(f'{path} is not UTF-8; save it as "CSV UTF-8"') from e
-        legacy = True
+            text = raw[2:].decode("utf-16-le" if raw[:2] == b"\xff\xfe" else "utf-16-be")
+        except UnicodeDecodeError as e:
+            raise DataFileError(f'{path} is UTF-16 with a damaged character; '
+                                'save it as "CSV UTF-8"') from e
+        if "\x00" in text:  # saved again as UTF-8, the next run would refuse its own file
+            raise DataFileError(f'{path} holds NUL characters; save it as "CSV UTF-8"')
+        legacy = "UTF-16"
+    elif b"\x00" in raw:
+        # Excel's CSV saves never hold a NUL byte; UTF-16 without its marker does.
+        raise DataFileError(f'{path} holds NUL bytes, so it is not a CSV file Excel saved; '
+                            'save it as "CSV UTF-8"')
+    else:
+        try:
+            text = raw.decode("utf-8-sig")
+        except UnicodeDecodeError as e:
+            if raw.startswith(b"\xef\xbb\xbf"):
+                # The marker Excel's "CSV UTF-8" adds makes Excel read the file as UTF-8 again.
+                raise DataFileError(f'{path} has bytes that are not UTF-8; open it in Excel and '
+                                    'save it as "CSV UTF-8" again') from e
+            # Excel's plain "CSV (Comma delimited)" saves in the Windows code page. Read that too,
+            # so one such save doesn't stop the job; the run then saves the sheet as UTF-8 again.
+            # But a UTF-8 sheet with a damaged byte, read as Windows-1252, would have every accent
+            # garbled. Read as UTF-8, Windows-1252 text is mostly bad bytes and a damaged UTF-8
+            # sheet mostly good characters, so count them; a tie is refused.
+            loose = raw.decode("utf-8", errors="replace")
+            bad = loose.count("\N{REPLACEMENT CHARACTER}")
+            good = sum(1 for ch in loose if ord(ch) > 0x7F
+                       and ch not in "\N{REPLACEMENT CHARACTER}\N{ZERO WIDTH NO-BREAK SPACE}")
+            text = None
+            if bad > good:
+                try:
+                    text = raw.decode("cp1252")
+                except UnicodeDecodeError:
+                    pass
+            if text is None:
+                # Without the marker, Excel opens it in the Windows code page. That is right for
+                # the owner's own plain "CSV" save (a rare tie lands here) but garbles a damaged
+                # UTF-8 sheet, so give both ways and let the owner pick by what they last did.
+                raise DataFileError(
+                    f'{path} is not UTF-8. If you last saved it from Excel as plain "CSV", open '
+                    'it in Excel and save it as "CSV UTF-8". Otherwise restore the last good '
+                    f"copy (on github.com: data/{path.name} > History), or open it through "
+                    "Excel's Data > From Text/CSV with File origin \"65001: Unicode (UTF-8)\" and "
+                    '"Do not detect data types" (so the times stay as they are), then save it as '
+                    '"CSV UTF-8"') from e
+            legacy = "Windows code page"
     try:
         table = list(csv.reader(io.StringIO(text, newline="")))
     except csv.Error as e:
         raise DataFileError(f"cannot read {path}: {e}") from e
+    # Empty rows above the column names are skipped, as the page does.
+    while table and not any(cell.strip() for cell in table[0]):
+        table.pop(0)
+    # Tab- or semicolon-separated saves, or a sheet that lost its names row, would be read as
+    # unknown columns and rewritten without the user's rows, so stop and leave the file alone.
+    if table and not {"title", "url"} <= {name.strip() for name in table[0]}:
+        raise DataFileError(f'{path}: the first row must be the column names (title, url, ...); '
+                            'save it as "CSV UTF-8"')
     if not table:
         return [], [], raw, legacy
 
@@ -742,7 +781,10 @@ def run(config_path: Path, data_dir: Path, offline_dir: Path | None, now: dateti
     except DataFileError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
-    if legacy:
+    if legacy == "UTF-16":
+        print(f"warning: {CSV_NAME} was saved as UTF-16 (for example by Windows PowerShell); "
+              "saving it as UTF-8 again", file=sys.stderr)
+    elif legacy:
         print(f'warning: {CSV_NAME} was saved as plain "CSV" (Windows code page); '
               'saving it as UTF-8 again', file=sys.stderr)
     if places_file is None:

@@ -14,7 +14,6 @@
     {"id": "factly", "name": "Factly", "url": "https://factly.in/feed/", "type": "factcheck"},
     {"id": "newschecker", "name": "Newschecker", "url": "https://newschecker.in/feed/", "type": "factcheck"},
     {"id": "vishvas-news", "name": "Vishvas News", "url": "https://www.vishvasnews.com/english/feed/", "type": "factcheck"},
-    {"id": "newsmobile", "name": "NewsMobile", "url": "https://www.newsmobile.in/feed/", "type": "national"},
     {"id": "fact-crescendo", "name": "Fact Crescendo", "url": "https://english.factcrescendo.com/feed/", "type": "factcheck"}
   ],
 

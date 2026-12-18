@@ -52,6 +52,8 @@ To remove a source, delete its line (and the comma before it if it was last). Ro
 
 The collector respects each site's robots.txt and reads only public feeds.
 
+NewsMobile (`https://www.newsmobile.in/feed/`) was removed on 18 December 2026: its site answers GitHub's servers with HTTP 403, although the feed opens from a home connection. The headline collected from it on the first day stays in the sheet.
+
 ## Keywords
 
 The lists in `news_sources.json` are matched against the headline and the feed's short description. Matching ignores upper and lower case and works on whole words, so `Goa` does not match "Goal".
@@ -93,7 +95,7 @@ The `status` column is yours to edit:
 | `hide` | Hidden on the dashboard (not relevant, or a wrong match). |
 | `added` | You copied it into the verified dataset, `data/goa_misinformation.csv`. |
 
-The collector never edits an existing row, so your `status` values (in any capitals) and any columns you add yourself (for example `notes`) are kept; it only drops the oldest rows past `max_rows`. It does not add the same story twice: a link it already has (ignoring `www.`, tracking parameters and a trailing `/` or `/amp`) or the same long headline counts as already seen. When you edit the sheet in Excel, save it as "CSV UTF-8". A plain "CSV" save (the Windows code page) is still read, minus the symbols Excel could not store, and the next run saves the sheet as UTF-8 again.
+The collector never edits an existing row, so your `status` values (in any capitals) and any columns you add yourself (for example `notes`) are kept; it only drops the oldest rows past `max_rows`. It does not add the same story twice: a link it already has (ignoring `www.`, tracking parameters and a trailing `/` or `/amp`) or the same long headline counts as already seen. When you edit the sheet in Excel, save it as "CSV UTF-8". A plain "CSV" save (the Windows code page) is usually read too, minus the symbols Excel could not store, and the next run saves the sheet as UTF-8 again. If the check then stops with "not UTF-8", open that plain "CSV" save in Excel and save it as "CSV UTF-8".
 
 A run that finds nothing new leaves the file untouched.
 

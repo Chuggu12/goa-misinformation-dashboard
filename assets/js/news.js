@@ -138,15 +138,22 @@
     (link || li).focus();
   });
 
-  // The sheet is UTF-8, but Excel's plain "CSV" save writes Windows-1252, and the site may go live
-  // before the next check saves it as UTF-8 again. Read both, so accents and quotes never break.
+  // The sheet is UTF-8, but Excel's plain "CSV" save writes Windows-1252 and Windows PowerShell
+  // writes UTF-16, and the site may go live before the next check saves it as UTF-8 again (or
+  // while checks are paused or failing). Read all three, so accents and quotes never break.
   const decode = buf => {
+    const head = new Uint8Array(buf, 0, Math.min(3, buf.byteLength));
+    if (head[0] === 0xff && head[1] === 0xfe) return new TextDecoder('utf-16le').decode(buf);
+    if (head[0] === 0xfe && head[1] === 0xff) return new TextDecoder('utf-16be').decode(buf);
     try { return new TextDecoder('utf-8', {fatal: true}).decode(buf); } catch (e) { /* a byte that isn't UTF-8 */ }
     const text = new TextDecoder('utf-8', {ignoreBOM: true}).decode(buf);
-    // A BOM or any real UTF-8 character means a UTF-8 sheet with one damaged byte: keep it, so
-    // only that byte looks odd, rather than read every accent wrongly. Otherwise it's Windows-1252.
-    // (The CSV parser drops the BOM.)
-    return /[^\x00-\x7f\ufffd]/.test(text) ? text : new TextDecoder('windows-1252').decode(buf);
+    // With a UTF-8 BOM it's a UTF-8 sheet with a damaged byte: keep it, so only that byte looks
+    // odd. Without one, count as the collector does: Windows-1252 read as UTF-8 is mostly bad
+    // bytes, a damaged UTF-8 sheet mostly good characters. (The CSV parser drops the BOM.)
+    if (head[0] === 0xef && head[1] === 0xbb && head[2] === 0xbf) return text;
+    const bad = (text.match(/\ufffd/g) || []).length;
+    const good = (text.match(/[^\x00-\x7f\ufffd\ufeff]/gu) || []).length; // characters, as Python counts
+    return bad > good ? new TextDecoder('windows-1252').decode(buf) : text;
   };
 
   Promise.all([

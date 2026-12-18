@@ -337,14 +337,14 @@ class RunTests(TempDataDir):
         status = self.status()
         self.assertEqual(status["checked_at"], NOW)
         self.assertEqual(status["interval_minutes"], 30)
-        self.assertEqual(status["sources_total"], 13)
+        self.assertEqual(status["sources_total"], 12)
         self.assertEqual(status["sources_ok"], 5)
         self.assertEqual(status["added"], 8)
         self.assertEqual(status["rows"], 8)
         herald = status["sources"][0]
         self.assertEqual(herald, {"id": "herald-goa", "name": "Herald Goa", "type": "goa", "ok": True,
                                   "items": 9, "matched": 4, "added": 3, "error": ""})
-        self.assertIn("Total: 5/13 sources ok, 8 added, 8 rows", self.stdout)
+        self.assertIn("Total: 5/12 sources ok, 8 added, 8 rows", self.stdout)
 
     def test_html_and_long_titles_in_the_sheet(self):
         self.collect()
@@ -524,6 +524,132 @@ class RunTests(TempDataDir):
         self.assertEqual(self.collect(), 1)
         self.assertEqual(self.csv_path.read_bytes(), data)
 
+    def assert_refused(self, data, message):
+        """The run stops before writing anything, so the sheet stays exactly as it was."""
+        self.csv_path.write_bytes(data)
+        self.assertEqual(self.collect(), 1)
+        self.assertIn(message, self.stderr)
+        self.assertEqual(self.csv_path.read_bytes(), data)
+        self.assertFalse(self.status_path.exists())
+
+    def test_utf16_sheet_from_powershell_is_read_and_saved_as_utf8(self):
+        # Windows PowerShell 5.1's Out-File and > write UTF-16 with a BOM (little-endian, FF FE).
+        lines = [
+            ",".join(cn.COLUMNS),
+            "2026-12-01T05:00:00Z,,Herald Goa,goa,Fake ₹500 notes: police warn Margao traders,"
+            "https://www.heraldgoa.in/older/1/,scams-fraud,Margao,fake,hide",
+            "2026-12-02T05:00:00Z,,Alt News,factcheck,“Viral” video of Goa’s beach is old,"
+            "https://www.altnews.in/older/2/,other,,Goa,added",
+        ]
+        expected = [
+            ("https://www.altnews.in/older/2/", "“Viral” video of Goa’s beach is old", "added"),
+            ("https://www.heraldgoa.in/older/1/", "Fake ₹500 notes: police warn Margao traders", "hide"),
+        ]
+        empty = self.data / "empty-feeds"
+        empty.mkdir()
+        for codec, bom in (("utf-16-le", b"\xff\xfe"), ("utf-16-be", b"\xfe\xff")):
+            with self.subTest(codec=codec):
+                self.csv_path.write_bytes(bom + ("\r\n".join(lines) + "\r\n").encode(codec))
+                self.assertEqual(self.collect(offline=empty), 0)  # nothing new, but saved again
+                raw = self.csv_path.read_bytes()
+                self.assertTrue(raw.startswith(b"\xef\xbb\xbf"))
+                self.assertNotIn(b"\x00", raw)
+                rows = read_rows(self.csv_path)
+                self.assertEqual(list(rows[0]), cn.COLUMNS)  # no extra columns
+                self.assertEqual([(r["url"], r["title"], r["status"]) for r in rows], expected)
+                self.assertIn("UTF-16", self.stderr)
+                self.assertNotIn("Windows code page", self.stderr)
+
+    def test_tab_separated_utf16_sheet_is_refused(self):
+        # Excel's "Unicode Text" save: UTF-16 with tabs between the columns.
+        row = ["2026-12-01T05:00:00Z", "", "Herald Goa", "goa", "Older row",
+               "https://www.heraldgoa.in/older/", "other", "", "fake", "hide"]
+        text = "\t".join(cn.COLUMNS) + "\r\n" + "\t".join(row) + "\r\n"
+        self.assert_refused(b"\xff\xfe" + text.encode("utf-16-le"), "first row must be the column names")
+
+    def test_nul_byte_without_bom_is_refused(self):
+        header = (",".join(cn.COLUMNS) + "\n").encode("utf-8")
+        row = b"2026-12-01T05:00:00Z,,Herald Goa,goa,Older\x00row,https://www.heraldgoa.in/older/,other,,fake,hide\n"
+        for name, data in (("utf-16 without BOM", (",".join(cn.COLUMNS) + "\n").encode("utf-16-le")),
+                           ("utf-8 with a NUL", header + row)):
+            with self.subTest(name):
+                self.assert_refused(data, "NUL")
+
+    def test_nul_character_in_utf16_sheet_is_refused(self):
+        # Saved again as UTF-8, the NUL would make every later run refuse the collector's own file.
+        text = (",".join(cn.COLUMNS) + "\r\n" + "2026-12-01T05:00:00Z,,Herald Goa,goa,Older\x00row,"
+                "https://www.heraldgoa.in/older/,other,,fake,hide\r\n")
+        self.assert_refused(b"\xff\xfe" + text.encode("utf-16-le"), "NUL")
+
+    def test_empty_rows_above_the_column_names_are_skipped(self):
+        # The page skips them too, so the check must not fail every 30 minutes over them.
+        empty = self.data / "empty-feeds"
+        empty.mkdir()
+        row = "2026-12-01T05:00:00Z,,Herald Goa,goa,Older row,https://www.heraldgoa.in/older/,other,,fake,hide"
+        for lead in ("\r\n", ",,,,,,,,,\r\n"):
+            with self.subTest(lead=lead):
+                self.csv_path.write_bytes(("\ufeff" + lead + ",".join(cn.COLUMNS) + "\r\n" + row + "\r\n").encode("utf-8"))
+                self.assertEqual(self.collect(offline=empty), 0)
+                self.assertEqual(json.loads(self.status_path.read_text(encoding="utf-8"))["rows"], 1)
+
+    def test_semicolon_separated_sheet_is_refused(self):
+        # Excel in some regions saves "CSV" with semicolons; read with commas, every row would be lost.
+        row = ["2026-12-01T05:00:00Z", "", "Herald Goa", "goa", "Older row",
+               "https://www.heraldgoa.in/older/", "other", "", "fake", "hide"]
+        text = ";".join(cn.COLUMNS) + "\r\n" + ";".join(row) + "\r\n"
+        self.assert_refused(b"\xef\xbb\xbf" + text.encode("utf-8"), "first row must be the column names")
+
+    def test_empty_or_marker_only_sheet_gets_the_header_row(self):
+        empty = self.data / "empty-feeds"
+        empty.mkdir()
+        header = ("﻿" + ",".join(cn.COLUMNS) + "\n").encode("utf-8")
+        for data in (b"", b"\xef\xbb\xbf", b"\xef\xbb\xbf\r\n\r\n", b"\xff\xfe"):
+            with self.subTest(data=data):
+                self.csv_path.write_bytes(data)
+                self.assertEqual(self.collect(offline=empty), 0)
+                self.assertEqual(self.csv_path.read_bytes(), header)
+
+    def write_cp1252_sheet(self, *titles):
+        lines = [",".join(cn.COLUMNS)]
+        for i, title in enumerate(titles, 1):
+            lines.append(f'2026-12-0{i}T05:00:00Z,,Herald Goa,goa,"{title}",'
+                         f"https://www.heraldgoa.in/older/{i}/,scams-fraud,,fake,hide")
+        self.csv_path.write_bytes(("\r\n".join(lines) + "\r\n").encode("cp1252"))
+
+    def test_plain_csv_whose_bytes_look_like_utf8_is_still_read(self):
+        # In Windows-1252 "É’" is C9 92 and "é’”" is E9 92 94: byte pairs that are also UTF-8.
+        # Counting bad bytes against good characters still tells the two apart.
+        empty = self.data / "empty-feeds"
+        empty.mkdir()
+        cases = [
+            ("FAKE PROFILE OF ‘JOSÉ’ USED IN GOA SCAM", "Goa’s café owners warned"),
+            ("“the ‘café’”",),
+            ("voilà…”",),
+        ]
+        for titles in cases:
+            with self.subTest(titles=titles):
+                self.write_cp1252_sheet(*titles)
+                self.assertEqual(self.collect(offline=empty), 0)
+                raw = self.csv_path.read_bytes()
+                self.assertTrue(raw.startswith(b"\xef\xbb\xbf"))
+                self.assertEqual(sorted(r["title"] for r in read_rows(self.csv_path)), sorted(titles))
+                self.assertIn("Windows code page", self.stderr)
+
+    def test_refused_sheet_message_says_how_to_fix_it(self):
+        good = ("2026-12-01T05:00:00Z,,Herald Goa,goa,Goa café owners warned of a fake QR code,"
+                "https://www.heraldgoa.in/older/,scams-fraud,,fake QR,hide\n")
+        bad = (",".join(cn.COLUMNS) + "\n").encode("utf-8") + good.encode("utf-8").replace(b"QR code", b"QR \x97code")
+        # With the marker Excel's "CSV UTF-8" adds, Excel opens it as UTF-8, so saving again is safe.
+        self.assert_refused(b"\xef\xbb\xbf" + bad, 'save it as "CSV UTF-8" again')
+        self.assertNotIn("restore", self.stderr)
+        # Without it, Excel would read it in the Windows code page: restore the last good copy,
+        # unless the owner's own plain "CSV" save is what was refused.
+        self.assert_refused(bad, "restore the last good copy")
+        self.assertIn('saved it from Excel as plain "CSV"', self.stderr)
+        self.assertIn("History", self.stderr)
+        self.assertIn("65001: Unicode (UTF-8)", self.stderr)
+        self.assertNotIn("again", self.stderr)
+
     def test_command_line_as_documented(self):
         # The acceptance command, as a real process, so __main__ and stdout encoding run too.
         result = subprocess.run(
@@ -532,8 +658,8 @@ class RunTests(TempDataDir):
             capture_output=True, timeout=60)
         self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
         out = result.stdout.decode("utf-8")
-        self.assertIn("Total: 5/13 sources ok, 8 added, 8 rows", out)
-        self.assertEqual(len(out.strip().splitlines()), 14)  # one line per source + total
+        self.assertIn("Total: 5/12 sources ok, 8 added, 8 rows", out)
+        self.assertEqual(len(out.strip().splitlines()), 13)  # one line per source + total
         self.assertEqual(len(read_rows(self.csv_path)), 8)
         self.assertEqual(self.status()["added"], 8)
 
@@ -604,7 +730,7 @@ class RobotsTests(unittest.TestCase):
 class ConfigFileTests(unittest.TestCase):
     def test_shipped_config_is_valid_and_complete(self):
         cfg = cn.load_config(CONFIG)
-        self.assertEqual(len(cfg["sources"]), 13)
+        self.assertEqual(len(cfg["sources"]), 12)
         self.assertEqual(cn.get_limits(cfg), {"max_age_days": 21, "max_rows": 2000, "max_bytes": 5000000})
         themes = [r["theme"] for r in cfg["theme_rules"]]
         self.assertEqual(themes[0], "deepfake-ai")
