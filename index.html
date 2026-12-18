@@ -15,6 +15,7 @@
 </script>
 <link rel="stylesheet" href="assets/css/dashboard.css">
 <link rel="stylesheet" href="assets/css/quiz.css">
+<link rel="stylesheet" href="assets/css/news.css">
 </head>
 <body>
 <a class="skip" href="#feed">Skip to the list of developments</a>
@@ -101,6 +102,22 @@
   </div>
 </main>
 
+<section class="band newsband" id="news" aria-labelledby="h-news" hidden>
+  <div class="wrap">
+    <div class="feedhead"><h2 id="h-news">News watch</h2><p id="news-checked"></p></div>
+    <p class="sub">Every 30 minutes a program reads the public feeds of <span id="news-n">13</span> news sites and fact-checkers. It lists new headlines about misinformation and scams from Goa's news sites, which sometimes report on other places too, and fact-checks and national stories that mention Goa. <b>No person checks these headlines, and they are not counted above.</b> Open the source before you rely on one.</p>
+    <div class="filters news-filters" role="group" aria-label="Filter the news watch">
+      <label for="nType">Source <select id="nType" class="ctl"><option value="">All sources</option></select></label>
+      <label for="nTheme">Theme <select id="nTheme" class="ctl"><option value="">All themes</option></select></label>
+      <a class="btn" href="data/news_auto.csv" download>Download the sheet (CSV)</a>
+    </div>
+    <p class="news-warn" id="news-warn" role="status" hidden></p>
+    <p class="sr" id="news-count" aria-live="polite"></p>
+    <ol class="list" id="news-list"></ol>
+    <p class="news-more"><button type="button" class="ctl" id="news-more" hidden>Show more</button></p>
+  </div>
+</section>
+
 <section class="band quizband" id="quiz" aria-labelledby="h-quiz" hidden>
   <div class="wrap">
     <h2 id="h-quiz">Check before you share</h2>
@@ -132,6 +149,7 @@
     <p><b>How this was made.</b> First compiled on 15 December 2026 from public reports by fact-checkers, Goa and national news outlets, and official sites. Seven research passes covered fact-checks; government, police and court responses; rumours by sector; laws, rules and data; the latest 90 days; Goa's own newspapers; and fact-checkers' own sites. A separate checker then re-opened every source, corrected dates and details, and dropped anything it could not confirm. Reports of the same event are merged into one row, with the second report linked. Searches were in English, so reports in Konkani and Marathi are under-represented. A few 2024 items are kept as context and are dated as such.</p>
     <p>Counts show what this compilation found. They are not a measure of the total volume of misinformation in Goa.</p>
     <p>The page reads its data from <a href="data/goa_misinformation.csv">data/goa_misinformation.csv</a>, and the quiz from <a href="data/quiz.csv">data/quiz.csv</a>. Add or correct rows there and the dashboard updates itself.</p>
+    <p>The News watch is filled by a scheduled job that checks news feeds every 30 minutes and saves what it finds in <a href="data/news_auto.csv">data/news_auto.csv</a>. Those headlines are not checked by a person and are not part of the counts.</p>
     <p id="skipped" hidden></p>
     <p>The photos show the places, not the events. They come from Wikimedia Commons under free licences:</p>
     <ul class="credits" id="credits"></ul>
@@ -164,5 +182,6 @@
 
 <script src="assets/js/dashboard.js" defer></script>
 <script src="assets/js/quiz.js" defer></script>
+<script src="assets/js/news.js" defer></script>
 </body>
 </html>

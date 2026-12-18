@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-written test feed with an entity declaration: the collector must refuse it. -->
+<!DOCTYPE rss [
+  <!ENTITY word "Goa fake claim">
+]>
+<rss version="2.0">
+  <channel>
+    <title>Test fact-checker three</title>
+    <link>https://newschecker.in/</link>
+    <description>Fixture</description>
+    <item>
+      <title>&word;</title>
+      <link>https://newschecker.in/entity-test/</link>
+    </item>
+  </channel>
+</rss>

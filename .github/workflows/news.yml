@@ -1,0 +1,27 @@
+# Checks the news feeds every 30 minutes and publishes the site with any new headlines.
+# The steps are in publish.yml. GitHub switches a scheduled workflow off when a public repository
+# has had no activity for 60 days. The schedule is kept apart from site.yml so that pushes still
+# go live when that happens; turn it back on in Actions > News watch > Enable workflow.
+name: News watch (every 30 minutes)
+
+on:
+  schedule:
+    # Every 30 minutes (UTC), away from the top of the hour, when GitHub's queue is busiest.
+    - cron: "7,37 * * * *"
+
+permissions:
+  contents: read
+
+# One run at a time across this file and site.yml; a newer run waits instead of cancelling one
+# that is publishing.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    uses: ./.github/workflows/publish.yml
+    permissions:
+      contents: write # to save data/news_auto.csv back to main
+      pages: write # to publish to GitHub Pages
+      id-token: write # deploy-pages proves the run's identity with it

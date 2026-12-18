@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-written test feed (RSS 2.0 with dc:date). Made-up neutral headlines. -->
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Test Goa outlet two</title>
+    <link>https://goemkarponn.com/</link>
+    <description>Fixture</description>
+
+    <item>
+      <title>Police warn of fake job offers circulating on WhatsApp in Margao</title>
+      <link>https://goemkarponn.com/police-fake-job-offers/</link>
+      <dc:date>2026-12-17T14:00:00+05:30</dc:date>
+      <description>Same headline as another outlet: must be a duplicate.</description>
+    </item>
+
+    <item>
+      <title>Deepfake video of a minister promoting a betting scam is fake, says Panjim police</title>
+      <link>https://goemkarponn.com/deepfake-betting-scam/</link>
+      <dc:date>2026-12-17T09:15:00+05:30</dc:date>
+      <description>Deepfake and scam both match; deepfake comes first.</description>
+    </item>
+  </channel>
+</rss>

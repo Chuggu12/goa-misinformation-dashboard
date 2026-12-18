@@ -1,0 +1,27 @@
+# Publishes the site on every push to main, and checks the news feeds once on the way.
+# The repo's Pages source is "GitHub Actions", so this workflow is what puts a push online.
+# The steps are in publish.yml; the 30-minute checks are in news.yml. This file has no schedule,
+# so GitHub never switches it off for inactivity. "Run workflow" on the Actions tab runs it now.
+name: Publish site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run at a time across this file and news.yml; a newer run waits instead of cancelling one
+# that is publishing.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    uses: ./.github/workflows/publish.yml
+    permissions:
+      contents: write # to save data/news_auto.csv back to main
+      pages: write # to publish to GitHub Pages
+      id-token: write # deploy-pages proves the run's identity with it

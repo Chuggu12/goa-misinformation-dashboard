@@ -1,0 +1,72 @@
+{
+  "about": "Config for scripts/collect_news.py. See scripts/README.md. Keywords are case-insensitive whole words; a trailing * matches any ending (scam* = scam, scams, scammer).",
+  "interval_minutes": 30,
+
+  "sources": [
+    {"id": "herald-goa", "name": "Herald Goa", "url": "https://www.heraldgoa.in/feed/", "type": "goa"},
+    {"id": "navhind-times", "name": "The Navhind Times", "url": "https://navhindtimes.in/feed/", "type": "goa", "timeout": 45},
+    {"id": "goemkarponn", "name": "Goemkarponn", "url": "https://goemkarponn.com/feed/", "type": "goa"},
+    {"id": "goa-chronicle", "name": "Goa Chronicle", "url": "https://goachronicle.com/feed/", "type": "goa"},
+    {"id": "goa-news-hub", "name": "Goa News Hub", "url": "https://goanewshub.com/feed/", "type": "goa"},
+    {"id": "toi-goa", "name": "The Times of India (Goa)", "url": "https://timesofindia.indiatimes.com/rssfeeds/3012535.cms", "type": "goa"},
+    {"id": "the-hindu-states", "name": "The Hindu (other states)", "url": "https://www.thehindu.com/news/national/other-states/feeder/default.rss", "type": "national"},
+    {"id": "alt-news", "name": "Alt News", "url": "https://www.altnews.in/feed/", "type": "factcheck"},
+    {"id": "factly", "name": "Factly", "url": "https://factly.in/feed/", "type": "factcheck"},
+    {"id": "newschecker", "name": "Newschecker", "url": "https://newschecker.in/feed/", "type": "factcheck"},
+    {"id": "vishvas-news", "name": "Vishvas News", "url": "https://www.vishvasnews.com/english/feed/", "type": "factcheck"},
+    {"id": "newsmobile", "name": "NewsMobile", "url": "https://www.newsmobile.in/feed/", "type": "national"},
+    {"id": "fact-crescendo", "name": "Fact Crescendo", "url": "https://english.factcrescendo.com/feed/", "type": "factcheck"}
+  ],
+
+  "misinformation_keywords": [
+    "fake news", "hoax*", "misinformation", "disinformation", "misleading",
+    "false claim*", "falsely", "fact check", "factcheck", "rumour*", "rumor*",
+    "debunk*", "baseless", "fabricated", "morphed", "doctored", "deepfake*", "deep fake*",
+    "AI-generated", "AI generated", "viral video*", "viral claim*", "viral post*",
+    "viral message*", "WhatsApp forward*", "scam*", "scammer*", "fraud*", "cyber fraud*",
+    "cybercrime*", "cyber crime*", "phishing", "impersonat*", "digital arrest*",
+    "sextortion", "cheated", "cheating", "duped",
+    "fake video*", "fake post*", "fake message*", "fake notice*", "fake circular*",
+    "fake order*", "fake letter*", "fake notification*", "fake account*", "fake profile*",
+    "fake page*", "fake website*", "fake link*", "fake app*", "fake call*", "fake caller*",
+    "fake officer*", "fake official*", "fake police*", "fake job*", "fake recruitment",
+    "fake appointment*", "fake offer*", "fake claim*", "fake image*", "fake photo*",
+    "fake picture*", "fake audio*", "fake clip*", "fake screenshot*", "fake alert*",
+    "fake advisory", "fake helpline*", "fake customer care", "fake loan*",
+    "fake investment*", "fake trading", "fake gold", "fake challan*", "fake e-challan*",
+    "fake SMS", "fake QR"
+  ],
+
+  "goa_words": ["Goa", "Goan", "Goans"],
+
+  "exclusion_keywords": [
+    "rape*", "sexual assault*", "sexually assault*", "molest*", "POCSO",
+    "sexual abuse*", "minor girl*", "minor boy*", "suicide*", "child abuse*"
+  ],
+
+  "place_aliases": {
+    "Panjim": "Panaji",
+    "Madgaon": "Margao",
+    "Vasco": "Vasco da Gama"
+  },
+
+  "theme_rules": [
+    {"theme": "deepfake-ai", "keywords": ["deepfake*", "deep fake*", "AI-generated", "AI generated", "morphed", "voice clon*", "AI video*", "AI image*"]},
+    {"theme": "fake-govt-notice", "keywords": ["fake notice*", "fake circular*", "fake order*", "fake notification*", "fake letter*", "fake government", "fake govt", "fake recruitment", "fake appointment*", "fake job*"]},
+    {"theme": "scams-fraud", "keywords": ["scam*", "fraud*", "cheat*", "phishing", "cyber*", "OTP", "digital arrest*", "impersonat*", "sextortion", "duped", "fake website*", "fake account*", "fake profile*", "fake app*"]},
+    {"theme": "politics-elections", "keywords": ["election*", "poll", "polls", "polling*", "voter*", "EVM*", "candidate*", "campaign*", "delimitation"]},
+    {"theme": "communal-social", "keywords": ["communal*", "hate speech", "hate", "religious", "provocative", "objectionable post*"]},
+    {"theme": "tourism", "keywords": ["tourist*", "tourism", "beach*", "shack*", "hotel*", "taxi*", "casino*"]},
+    {"theme": "health", "keywords": ["health", "hospital*", "vaccine*", "virus*", "disease*", "dengue", "outbreak*", "medicine*"]},
+    {"theme": "disaster-weather", "keywords": ["rain*", "flood*", "cyclone*", "IMD", "weather", "earthquake*", "landslide*", "tsunami*", "storm*"]},
+    {"theme": "environment", "keywords": ["forest*", "tiger*", "wildlife", "mining", "pollution", "CRZ", "garbage", "hill cutting"]},
+    {"theme": "crime-safety", "keywords": ["police", "arrest*", "booked", "crime*", "theft*", "drug*"]},
+    {"theme": "governance-law", "keywords": ["government", "minister*", "notification*", "policy", "court*", "order*"]}
+  ],
+
+  "limits": {
+    "max_age_days": 21,
+    "max_rows": 2000,
+    "max_bytes": 5000000
+  }
+}

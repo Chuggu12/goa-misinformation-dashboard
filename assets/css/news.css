@@ -1,0 +1,13 @@
+/* News watch (news.js): headlines the collector found every 30 minutes. A tinted band keeps them
+   visibly apart from the verified developments above. */
+.newsband{border-top:1px solid var(--line);background:var(--surface)}
+.newsband .item-ic{background:var(--bg)}
+.newsband .sub{max-width:78ch}
+.news-filters{margin:8px 0 14px}
+.news-link{text-decoration:none}
+.news-link:hover{text-decoration:underline;text-decoration-thickness:2px}
+.news-link .ic{width:14px;height:14px;margin-left:4px;vertical-align:-.1em}
+.news-added{display:inline-flex;align-items:center;gap:4px;color:var(--ok);font-weight:600}
+.news-added .ic{width:15px;height:15px}
+.news-warn{color:var(--bad);margin:0 0 10px}
+.news-more{margin:16px 0 0}

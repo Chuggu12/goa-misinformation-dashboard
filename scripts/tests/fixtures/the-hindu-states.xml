@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-written test feed (RSS 2.0, national). Made-up neutral headlines. -->
+<rss version="2.0">
+  <channel>
+    <title>Test national outlet</title>
+    <link>https://www.thehindu.com/</link>
+    <description>Fixture</description>
+
+    <item>
+      <title>Goa police bust online investment scam</title>
+      <link>https://www.thehindu.com/news/national/other-states/goa-investment-scam/article1.ece</link>
+      <pubDate>Wed, 16 Dec 2026 07:00:00 GMT</pubDate>
+      <description>Both a Goa mention and a scam keyword.</description>
+    </item>
+
+    <item>
+      <title>Goa assembly session to begin next month</title>
+      <link>https://www.thehindu.com/news/national/other-states/goa-assembly/article2.ece</link>
+      <pubDate>Wed, 16 Dec 2026 06:00:00 GMT</pubDate>
+      <description>Goa mention only.</description>
+    </item>
+
+    <item>
+      <title>Police in a neighbouring state warn about phishing links</title>
+      <link>https://www.thehindu.com/news/national/other-states/phishing-links/article3.ece</link>
+      <pubDate>Wed, 16 Dec 2026 05:00:00 GMT</pubDate>
+      <description>Keyword only.</description>
+    </item>
+  </channel>
+</rss>

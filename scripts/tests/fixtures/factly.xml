@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-written test feed (RSS 1.0 / RDF). Made-up neutral headlines. -->
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns="http://purl.org/rss/1.0/"
+         xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel rdf:about="https://factly.in/">
+    <title>Test fact-checker two</title>
+    <link>https://factly.in/</link>
+    <description>Fixture</description>
+  </channel>
+
+  <item rdf:about="https://factly.in/morphed-image-vasco-station/">
+    <title>Morphed image falsely claims Vasco da Gama station was renamed</title>
+    <link>https://factly.in/morphed-image-vasco-station/</link>
+    <description>The station name board was edited.</description>
+    <dc:date>2026-12-17T10:00:00</dc:date>
+  </item>
+
+  <item rdf:about="https://factly.in/exam-dates-claim/">
+    <title>Claim about national exam dates is false</title>
+    <description>No mention of the state.</description>
+    <dc:date>2026-12-17T09:00:00</dc:date>
+  </item>
+</rdf:RDF>

@@ -1,0 +1,12 @@
+{
+  "about": "Small test copy of data/places.json: only the fields the collector reads.",
+  "places": {
+    "calangute": {"name": "Calangute", "aliases": [], "lat": 15.5456, "lon": 73.7646},
+    "mapusa": {"name": "Mapusa", "aliases": [], "lat": 15.59, "lon": 73.81},
+    "panaji": {"name": "Panaji", "aliases": [], "lat": 15.49, "lon": 73.83},
+    "old-goa": {"name": "Old Goa", "aliases": ["Velha Goa"], "lat": 15.50, "lon": 73.91},
+    "ponda": {"name": "Ponda", "aliases": [], "lat": 15.40, "lon": 74.01},
+    "vasco": {"name": "Vasco da Gama", "aliases": ["Vasco"], "lat": 15.40, "lon": 73.81},
+    "margao": {"name": "Margao", "aliases": ["Madgaon"], "lat": 15.27, "lon": 73.96}
+  }
+}

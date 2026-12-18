@@ -1,0 +1,4 @@
+# Written by scripts/collect_news.py on every run; published with the site, not kept in git.
+data/news_status.json
+# Folder the publishing job builds
+_site/

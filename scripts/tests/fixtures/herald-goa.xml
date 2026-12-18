@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-written test feed (RSS 2.0). Made-up neutral headlines; no real people. -->
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Test Goa outlet</title>
+    <link>https://www.heraldgoa.in/</link>
+    <description>Fixture</description>
+
+    <item>
+      <title>Police warn of fake job offers circulating on WhatsApp in Margao</title>
+      <link>https://www.heraldgoa.in/goa/fake-job-offers-warning/12345/?utm_source=rss&amp;utm_medium=feed</link>
+      <pubDate>Thu, 17 Dec 2026 18:30:00 +0530</pubDate>
+      <description><![CDATA[<p>The police said the messages are not genuine.</p>]]></description>
+    </item>
+
+    <item>
+      <title>Fake job offers: police issue advisory</title>
+      <link>https://heraldgoa.in/goa/fake-job-offers-warning/12345</link>
+      <pubDate>Thu, 17 Dec 2026 18:35:00 +0530</pubDate>
+      <description>Same story, link without www, tracking or trailing slash.</description>
+    </item>
+
+    <item>
+      <title>Calangute beach shacks to reopen next week</title>
+      <link>https://www.heraldgoa.in/goa/shacks-reopen/12346/</link>
+      <pubDate>Thu, 17 Dec 2026 12:00:00 +0530</pubDate>
+      <description>Tourism update with no keyword from the lists.</description>
+    </item>
+
+    <item>
+      <title>Goalkeeper shines as local club wins league</title>
+      <link>https://www.heraldgoa.in/sports/league-final/12347/</link>
+      <pubDate>Thu, 17 Dec 2026 11:00:00 +0530</pubDate>
+      <description>Sports report.</description>
+    </item>
+
+    <item>
+      <title>Police probe suicide linked to fake loan app</title>
+      <link>https://www.heraldgoa.in/goa/loan-app-probe/12348/</link>
+      <pubDate>Thu, 17 Dec 2026 10:00:00 +0530</pubDate>
+      <description>Exclusion keyword: must be dropped.</description>
+    </item>
+
+    <item>
+      <title>Hoax message about water cut in Ponda</title>
+      <link>https://www.heraldgoa.in/goa/water-cut-hoax/11111/</link>
+      <pubDate>Mon, 02 Nov 2026 10:00:00 +0530</pubDate>
+      <description>Older than max_age_days.</description>
+    </item>
+
+    <item>
+      <title>&lt;b&gt;Cyber fraud&lt;/b&gt; alert: Panaji &amp;amp; Mapusa residents told to ignore &amp;#8220;KYC&amp;#8221; calls</title>
+      <link>https://www.heraldgoa.in/goa/kyc-calls-alert/12349/</link>
+      <description>&lt;p&gt;Banks never ask for an OTP.&lt;/p&gt;</description>
+    </item>
+
+    <item>
+      <title>Fact-check: viral post on bus fares is false</title>
+      <link>/goa/bus-fares/12350/</link>
+      <pubDate>Thu, 17 Dec 2026 09:00:00 +0530</pubDate>
+      <description>Relative link: must be dropped.</description>
+    </item>
+
+    <item>
+      <title>Officials say a rumour about the closure of every ferry crossing on the Mandovi and Zuari rivers during the festive season is untrue, and ask residents to check announcements from the river navigation department, the district collectorate, the transport office, the tourism office, the police control room and the official social media pages before forwarding any message to family groups</title>
+      <link>https://www.heraldgoa.in/goa/ferry-rumour/12351/</link>
+      <pubDate>Thu, 17 Dec 2026 08:00:00 +0530</pubDate>
+      <description>Long title: must be cut at a word boundary.</description>
+    </item>
+  </channel>
+</rss>

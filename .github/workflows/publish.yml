@@ -1,0 +1,100 @@
+# Shared steps: check the news feeds once, then publish the site to GitHub Pages.
+# Not started on its own: news.yml (every 30 minutes) and site.yml (every push to main) call it.
+# To pause collecting but keep publishing, add the repository variable NEWS_WATCH with the value
+# off (Settings > Secrets and variables > Actions > Variables); delete it to start again.
+# No concurrency group here: a called workflow that shares its caller's group waits on itself and
+# is cancelled. Both callers use the group "pages", so only one run goes at a time.
+name: Collect and publish (shared steps)
+
+on:
+  workflow_call:
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # to save data/news_auto.csv back to main
+    outputs:
+      collected: ${{ steps.collect.outcome }}
+    steps:
+      # The tip of main, not the commit that started the run: a run that waited in the queue, or a
+      # re-run, must not collect onto or publish an older copy. No stored credentials: only the
+      # step that pushes gets the write token, not the step that reads other sites' feeds.
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      # A broken sheet or settings file must not stop publishing: the run goes on, the page says
+      # the check could not finish, and the last job fails the run so GitHub emails the owner.
+      - name: Collect headlines
+        id: collect
+        if: vars.NEWS_WATCH != 'off'
+        continue-on-error: true
+        run: python scripts/collect_news.py
+
+      - name: Save the sheet if it changed
+        if: steps.collect.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain -- data/news_auto.csv)" ]; then
+            echo "No new headlines."
+            exit 0
+          fi
+          # Commits carry the site owner's GitHub no-reply identity, like the rest of the history.
+          git config user.name "Chuggu12"
+          git config user.email "108995664+Chuggu12@users.noreply.github.com"
+          git add data/news_auto.csv
+          git commit -m "Update news watch headlines"
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          # If someone pushed meanwhile, replay on top once; if that fails, the next run tries again.
+          git push "$remote" HEAD:main || { git pull --rebase "$remote" main && git push "$remote" HEAD:main; } || {
+            git rebase --abort 2>/dev/null || true
+            echo "::warning::Could not save the sheet this run; the site still shows the new headlines."
+          }
+
+      - name: Build the site folder
+        env:
+          COLLECTED: ${{ steps.collect.outcome }}
+        run: |
+          # Paused or failed: no status file was written, so tell the page which it was.
+          if [ "$COLLECTED" != "success" ]; then
+            if [ "$COLLECTED" = "skipped" ]; then state=paused; else state=failed; fi
+            printf '{"checked_at": "%s", "state": "%s"}\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$state" > data/news_status.json
+          fi
+          mkdir _site
+          cp -r index.html assets data _site/
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: collect
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  # Collecting failed but the site was published: fail the run here so GitHub emails the owner.
+  report:
+    needs: [collect, deploy]
+    if: needs.collect.outputs.collected == 'failure'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: |
+          echo "::error::Collecting headlines failed. Open the collect job's 'Collect headlines' step for the reason. The site was still published."
+          exit 1
